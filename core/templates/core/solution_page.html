@@ -1,0 +1,13 @@
+{% extends request.htmx|yesno:"core/partial.html,core/layout.html" %}
+{% block content %}
+<div class="page-header dissolve-in">
+    <h1>{{ solution.name }}</h1>
+    <p>Viewing Page for {{ solution.name }}</p>
+</div>
+<div class="card dissolve-in">
+    <p>This is the page view content structure injected for the pluggable solution module.</p>
+    {% if solution.description %}
+    <blockquote>{{ solution.description }}</blockquote>
+    {% endif %}
+</div>
+{% endblock %}

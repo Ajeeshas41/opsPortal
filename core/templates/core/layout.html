@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Org Portal</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+        rel="stylesheet">
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <!-- Custom CSS -->
+    {% load static %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <!-- Theme Initialization Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'system';
+            const html = document.documentElement;
+            if (savedTheme === 'dark' || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                html.setAttribute('data-bs-theme', 'dark');
+            } else {
+                html.setAttribute('data-bs-theme', 'light');
+            }
+        })();
+    </script>
+</head>
+
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="app-layout d-flex flex-column vh-100">
+        <header class="topbar">
+            <div class="topbar-left d-flex align-items-center">
+                <button class="sidebar-toggle-btn" id="sidebar-toggle" title="Toggle Sidebar">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="logo ms-4 fw-bold fs-5" style="color: var(--accent-color);">Org Portal</div>
+            </div>
+            <div class="topbar-actions">
+                <div class="dropdown theme-dropdown">
+                    <button class="btn btn-link text-secondary text-decoration-none shadow-none dropdown-toggle p-0"
+                        type="button" id="themeDropdownButton" data-bs-toggle="dropdown" aria-expanded="false"
+                        style="color: var(--text-secondary);">
+                        <i class="bi bi-circle-half fs-5" id="current-theme-icon"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="themeDropdownButton"
+                        style="background-color: var(--bg-card); border-color: var(--border-color);">
+                        <li><button class="dropdown-item theme-option d-flex align-items-center text-secondary"
+                                data-theme-val="light"><i class="bi bi-sun me-3 fs-5"></i> Light Mode</button></li>
+                        <li><button class="dropdown-item theme-option d-flex align-items-center text-secondary"
+                                data-theme-val="dark"><i class="bi bi-moon me-3 fs-5"></i> Dark Mode</button></li>
+                        <li><button class="dropdown-item theme-option d-flex align-items-center text-secondary"
+                                data-theme-val="system"><i class="bi bi-circle-half me-3 fs-5"></i> System
+                                Default</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="dropdown user-dropdown ms-3">
+                    <button class="btn btn-link text-decoration-none shadow-none p-0 d-flex align-items-center"
+                        type="button" id="userDropdownButton" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="profile-avatar">
+                            {% if request.user.is_authenticated and request.user.avatar %}
+                            <img src="{{ request.user.avatar.url }}" alt="{{ request.user.first_name }}"
+                                class="w-100 h-100 object-fit-cover">
+                            {% elif request.user.is_authenticated %}
+                            {{ request.user.first_name|default:request.user.email|default:"U"|make_list|first|upper }}
+                            {% else %}
+                            U
+                            {% endif %}
+                        </div>
+                        <span class="ms-2 fw-semibold text-secondary d-none d-sm-inline">
+                            {% if request.user.is_authenticated %}
+                            {{ request.user.first_name|default:request.user.email }}
+                            {% else %}
+                            Guest
+                            {% endif %}
+                        </span>
+                        <i class="bi bi-chevron-down ms-2 text-secondary" style="font-size: 0.75rem;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-3" aria-labelledby="userDropdownButton"
+                        style="background-color: var(--bg-card); border-color: var(--border-color); min-width: 250px;">
+                        {% if request.user.is_authenticated %}
+                        <li class="px-3 py-2 text-center border-bottom mb-2"
+                            style="border-color: var(--border-color) !important;">
+                            <div class="fw-bold text-primary">{{ request.user.full_name|default:request.user.email }}
+                            </div>
+                            <div class="text-secondary small mt-1"><i class="bi bi-briefcase me-1"></i>
+                                {{request.user.designation|default:"No Designation" }}</div>
+                            <div class="text-secondary small mt-1">
+                                <i class="bi bi-building me-1"></i>
+                                {% with dept=request.user.org_units.first %}
+                                {{ dept.name|default:"No Department" }}
+                                {% endwith %}
+                            </div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center text-secondary py-2 theme-option-hover"
+                                href="{% url 'users:profile' %}" hx-get="{% url 'users:profile' %}"
+                                hx-target="#main-content" hx-push-url="true">
+                                <i class="bi bi-person-circle ms-1 me-3"></i> My Profile
+                            </a>
+                        </li>
+                        <li><a class="dropdown-item d-flex align-items-center text-secondary py-2 theme-option-hover"
+                                href="#"><i class="bi bi-person-gear ms-1 me-3"></i> Preferences</a></li>
+
+                        <li>
+                            <hr class="dropdown-divider" style="border-color: var(--border-color);">
+                        </li>
+                        <li><a class="dropdown-item d-flex align-items-center text-danger py-2 theme-option-hover"
+                                href="{% url 'django_entra_auth:logout' %}"><i
+                                    class="bi bi-box-arrow-right ms-1 me-3"></i> Sign Out</a></li>
+                        {% else %}
+                        <li><a class="dropdown-item d-flex align-items-center text-secondary py-2 theme-option-hover"
+                                href="{% url 'django_entra_auth:login' %}"><i
+                                    class="bi bi-box-arrow-in-right ms-1 me-3"></i> Sign In</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-wrapper d-flex flex-grow-1 overflow-hidden" style="position: relative;">
+            {% load portal_tags %}
+            {% render_sidebar %}
+
+            <main id="main-content" class="content-area flex-grow-1 overflow-auto">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+
+        <footer class="app-footer text-center py-2 border-top text-secondary w-100"
+            style="background-color: var(--bg-topbar); z-index: 20;">
+            <small>&copy; 2026 Core Organizational Portal. All rights reserved.</small>
+        </footer>
+    </div>
+
+    <script>
+        // Theme Toggler logic
+        const themeOptions = document.querySelectorAll('.theme-option');
+        const themeIcon = document.getElementById('current-theme-icon');
+        const html = document.documentElement;
+
+        const currentTheme = localStorage.getItem('theme') || 'system';
+
+        function applyTheme(val) {
+            localStorage.setItem('theme', val);
+
+            // Update Icon
+            if (val === 'light') themeIcon.className = 'bi bi-sun fs-5 text-warning';
+            else if (val === 'dark') themeIcon.className = 'bi bi-moon fs-5 text-primary';
+            else themeIcon.className = 'bi bi-circle-half fs-5 text-secondary';
+
+            // Mark active in dropdown
+            themeOptions.forEach(opt => {
+                if (opt.dataset.themeVal === val) {
+                    opt.classList.add('fw-bold');
+                    opt.classList.add('text-primary');
+                    opt.classList.remove('text-secondary');
+                } else {
+                    opt.classList.remove('fw-bold');
+                    opt.classList.remove('text-primary');
+                    opt.classList.add('text-secondary');
+                }
+            });
+
+            if (val === 'system') {
+                const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                html.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+            } else {
+                html.setAttribute('data-bs-theme', val);
+            }
+        }
+
+        applyTheme(currentTheme);
+
+        themeOptions.forEach(option => {
+            option.addEventListener('click', (e) => {
+                applyTheme(e.currentTarget.dataset.themeVal);
+            });
+        });
+
+        // Listen for system theme changes if set to system
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            if (localStorage.getItem('theme') === 'system') {
+                html.setAttribute('data-bs-theme', e.matches ? 'dark' : 'light');
+            }
+        });
+
+        // Sidebar Toggler logic
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebar = document.getElementById('sidebar');
+
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('sidebar-hidden');
+            });
+        }
+
+        // HTMX config
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            // Optional: Loading state logic
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

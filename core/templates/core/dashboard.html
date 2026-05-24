@@ -1,0 +1,137 @@
+{% extends request.htmx|yesno:"core/partial.html,core/layout.html" %}
+{% block content %}
+<div class="page-header dissolve-in">
+    <h1>Dashboard</h1>
+    <p>Welcome to the organizational portal.</p>
+</div>
+
+<!-- Bootstrap Dashboard Layout -->
+<div class="container-fluid p-0 dissolve-in">
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-uppercase text-muted fs-6 fw-bold">Active Solutions</h3>
+                    <p class="display-5 fw-bold mb-0 text-primary">3</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-uppercase text-muted fs-6 fw-bold">Your Roles</h3>
+                    <p class="display-5 fw-bold mb-0 text-primary">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-uppercase text-muted fs-6 fw-bold">System Status</h3>
+                    <p class="mb-0 text-secondary">All services are running normally. No active alerts.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold mb-0">System Alerts (Accordion)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="alertsAccordion">
+                        <div class="accordion-item border-0 border-bottom">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-transparent shadow-none" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false"
+                                    aria-controls="collapseOne">
+                                    Upcoming Maintenance Window
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#alertsAccordion">
+                                <div class="accordion-body text-secondary">
+                                    Scheduled maintenance will occur on Saturday from 2 AM to 4 AM EST. During this
+                                    time, the portal may experience brief interruptions.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-transparent shadow-none" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false"
+                                    aria-controls="collapseTwo">
+                                    New Feature Released: Plugable Solutions
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#alertsAccordion">
+                                <div class="accordion-body text-secondary">
+                                    You can now dynamically manage solutions with distinct managing and visiting views
+                                    directly from the sidebar.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold mb-0">Recent Activity (Tabs)</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-tabs border-bottom mb-3" id="activityTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active bg-transparent fw-semibold border-bottom-0" id="personal-tab"
+                                data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab"
+                                aria-controls="personal" aria-selected="true">Personal</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link bg-transparent fw-semibold border-bottom-0" id="org-tab"
+                                data-bs-toggle="tab" data-bs-target="#org" type="button" role="tab" aria-controls="org"
+                                aria-selected="false">Organization</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="myTabContent">
+                        <div class="tab-pane fade show active text-secondary" id="personal" role="tabpanel"
+                            aria-labelledby="personal-tab">
+                            Logged in successfully.
+                        </div>
+                        <div class="tab-pane fade text-secondary" id="org" role="tabpanel" aria-labelledby="org-tab">
+                            System administrator updated access policies for Asset Manager.
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0 pb-4">
+                    <!-- Modal Trigger -->
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#infoModal">
+                        Open Modal Example
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="background-color: var(--bg-card);">
+            <div class="modal-header border-bottom">
+                <h1 class="modal-title fs-5" id="infoModalLabel">Important Information</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-secondary">
+                This is a Bootstrap 5 modal layered perfectly over our Glassmorphic/Premium layout, fully utilizing our
+                custom CSS variables for background colors.
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Understood</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

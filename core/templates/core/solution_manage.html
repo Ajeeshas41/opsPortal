@@ -1,0 +1,14 @@
+{% extends request.htmx|yesno:"core/partial.html,core/layout.html" %}
+{% block content %}
+<div class="page-header dissolve-in">
+    <h1>{{ solution.name }} - Manage Tools</h1>
+    <p>Administrator View.</p>
+</div>
+<div class="card dissolve-in">
+    <p>Manage interface for {{ solution.name }}.</p>
+    <div class="actions">
+        <button class="btn btn-primary">Sync Policies</button>
+        <button class="btn btn-secondary">Audit Logs</button>
+    </div>
+</div>
+{% endblock %}

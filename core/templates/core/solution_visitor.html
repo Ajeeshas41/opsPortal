@@ -1,0 +1,11 @@
+{% extends request.htmx|yesno:"core/partial.html,core/layout.html" %}
+{% block content %}
+<div class="page-header dissolve-in">
+    <h1>{{ solution.name }}</h1>
+    <p>Visitor Space</p>
+</div>
+<div class="card dissolve-in">
+    <p>Visitor tool interface for {{ solution.name }}. As a visitor you have standard access privileges to interact with
+        this application's core functionality.</p>
+</div>
+{% endblock %}

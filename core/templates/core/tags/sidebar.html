@@ -1,0 +1,50 @@
+<aside id="sidebar" class="sidebar">    
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="{% url 'core:dashboard' %}" class="nav-link" hx-get="{% url 'core:dashboard' %}" hx-target="#main-content" hx-push-url="true">
+                    <i class="bi bi-house fs-5"></i> <span class="nav-text ms-3">Dashboard</span>
+                </a>
+            </li>
+        </ul>
+
+        {% if pages %}
+        <div class="nav-section">Pages</div>
+        <ul class="nav-list">
+            {% for page in pages %}
+            <li class="nav-item">
+                <a href="{% url 'core:solution_page' page.slug %}" class="nav-link" hx-get="{% url 'core:solution_page' page.slug %}" hx-target="#main-content" hx-push-url="true">
+                    <i class="bi {{ page.icon|default:'bi-file-earmark-text' }} fs-5"></i> <span class="nav-text ms-3">{{ page.name }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if tools %}
+        <div class="nav-section">Tools</div>
+        <ul class="nav-list">
+            {% for tool in tools %}
+            <li class="nav-item">
+                <a href="{% url 'core:solution_visitor' tool.slug %}" class="nav-link" hx-get="{% url 'core:solution_visitor' tool.slug %}" hx-target="#main-content" hx-push-url="true">
+                    <i class="bi {{ tool.icon|default:'bi-tools' }} fs-5"></i> <span class="nav-text ms-3">{{ tool.name }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if manages %}
+        <div class="nav-section">Manage Modules</div>
+        <ul class="nav-list">
+            {% for manage in manages %}
+            <li class="nav-item">
+                <a href="{% url 'core:solution_manage' manage.slug %}" class="nav-link" hx-get="{% url 'core:solution_manage' manage.slug %}" hx-target="#main-content" hx-push-url="true">
+                    <i class="bi {{ manage.icon|default:'bi-gear' }} fs-5"></i> <span class="nav-text ms-3">{{ manage.name }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </nav>
+</aside>
